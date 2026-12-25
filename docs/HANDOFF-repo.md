@@ -63,30 +63,58 @@ Two API facts it needs, already confirmed by the lead:
 ## Traps
 
 1. **`git` is broken in this shell unless the injected config env is cleared.**
-   The session exports `GIT_CONFIG_COUNT=10` with `GIT_CONFIG_KEY_*` pointing at
-   a codex credential helper, so *every* git command that reads config fails
-   with `error: missing config key GIT_CONFIG_KEY_0`. This hits `git init`,
-   `git config`, `git commit`, `git status`, `git grep` — everything.
-   **Workaround: prefix every git command with `env -u GIT_CONFIG_COUNT`.**
-   (Setting `GIT_CONFIG_COUNT=0` does *not* work — git still expects key 0.)
-2. `GIT_CONFIG_VALUE_*` / `GIT_CONFIG_KEY_*` are also present, but the count
-   variable is the one that must be unset.
-3. Do not commit `pnpm-lock.yaml` — it is in `.gitignore` on purpose.
-4. The package must ship `locale/*.json` and an icon, and `package.json` must
+   This is the single biggest time sink in this repo — read it before running
+   any git command.
+
+   **Symptom** — every git command that reads config fails immediately:
+
+   ```
+   error: missing config key GIT_CONFIG_KEY_0
+   fatal: unable to parse command-line config
+   ```
+
+   It hits `git init`, `git config`, `git commit`, `git status`, `git log`,
+   `git grep`, `git ls-remote` — everything. It is *not* a repo problem.
+
+   **Root cause** — the session injects `GIT_CONFIG_COUNT=10` claiming ten
+   command-line config entries, but `GIT_CONFIG_KEY_0` is **absent** from the
+   environment entirely (only `GIT_CONFIG_VALUE_0` is present, and it is empty).
+   Git reads the count, expects key 0, finds nothing, and refuses to parse.
+   The remaining nine entries point at a codex credential helper.
+
+   **Fix** — prefix every git command with:
+
+   ```bash
+   env -u GIT_CONFIG_COUNT -u GIT_CONFIG_KEY_0 -u GIT_CONFIG_VALUE_0 git ...
+   ```
+
+   Or unset once per shell:
+
+   ```bash
+   unset GIT_CONFIG_COUNT GIT_CONFIG_KEY_0 GIT_CONFIG_VALUE_0
+   ```
+
+   **What does NOT work** — `GIT_CONFIG_COUNT=0 git ...`. Git still validates
+   that key 0 exists and fails the same way. Unsetting the count variable
+   (rather than zeroing it) is what actually fixes it.
+
+   `gh` is unaffected and works normally.
+2. Do not commit `pnpm-lock.yaml` — it is in `.gitignore` on purpose.
+3. The package must ship `locale/*.json` and an icon, and `package.json` must
    export `./locale/*.json` and `./icon`; the Plugin Manager reads the title and
    description from the locale JSON **without activating the plugin**. A
    missing `meta.title` / `meta.description` falls back to the package name and
    description.
-5. `engines.dsh` alone decides compatibility. `0.3.0-rc.2` is a prerelease, so
+4. `engines.dsh` alone decides compatibility. `0.3.0-rc.2` is a prerelease, so
    a range like `^0.3.0` would reject it — `>=0.3.0-rc.2` is used instead.
-6. The plugin ships its own `cordis.patch.yml`, so the **profile** must use an
+5. The plugin ships its own `cordis.patch.yml`, so the **profile** must use an
    override row (`- id:`) and never a second `insert:` for the same id —
    a duplicate id makes both rows disappear from the settings page while
    `--dump-config` still exits 0.
-7. `settings.section` and the config fields must use `.volatile()` for reading
+6. `settings.section` and the config fields must use `.volatile()` for reading
    and `plain()` for values, otherwise the settings row silently disappears or
    the plugin silently no-ops.
-8. The pre-push secret scan has a pattern made of two letters plus a hyphen
+7. The pre-push secret scan has a pattern made of two letters plus a hyphen
    that also matches the tail of a word ending in "task" followed by a hyphen.
    Keep every tracked document free of hyphenated labels in that shape, and
    free of the real home path.
