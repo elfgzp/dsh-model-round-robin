@@ -122,10 +122,23 @@ test('the plugin exports its namespace, service key and inject list', () => {
   assert.deepEqual(inject, ['llm']);
 });
 
-test('the plugin is off by default', async () => {
-  // The default comes from the Config schema, so it is read from the
-  // exported Config rather than from a hand-written value.
+test('the plugin is on by default and its default cooldown is positive', async () => {
+  // The defaults come from the exported Config schema, not a hand-written value.
+  const { Config } = await import('../index.js');
+  assert.equal(Config.kind, 'object');
   assert.ok(DEFAULT_COOLDOWN_MS > 0);
+  // No config at all: apply() must treat the plugin as enabled.
+  await withTempHome(async () => {
+    const llm = createLlm([stopFrame()]);
+    llm.maxCalls = MAX_CALLS;
+    const ctx = createContext({ llm });
+    const router = apply(ctx, {}).router;
+    assert.ok(router);
+    const chunks = await collect(ctx._waterfall(agentRequest(), downstream));
+    // An empty priority list still passes the request through untouched.
+    assert.deepEqual(chunks, [{ type: 'text', text: 'downstream' }]);
+    assert.equal(llm.calls.length, 0);
+  });
 });
 
 test('a disabled plugin passes the request through untouched', async () => {

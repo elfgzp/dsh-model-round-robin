@@ -50,7 +50,7 @@ to the next model instead of hitting the same wall again.
 
 | Field | Type | Default | Meaning |
 |---|---|---|---|
-| `enabled` | boolean | **`false`** | Master switch. Off by default on purpose. |
+| `enabled` | boolean | **`true`** | Master switch. On by default; an empty priority list still passes through. |
 | `routes` | `{provider, model, reasoningEffort?}[]` | `[]` | The priority list; physical order is priority. |
 | `defaultCooldownMs` | number | **`18000000`** (= 5 × 3600 × 1000) | Fallback cooldown when a failure carries no recovery time. |
 | `includeSubagents` | boolean | **`true`** | Whether in-process subagents and Agent Teams children are routed too. |

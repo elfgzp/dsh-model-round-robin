@@ -73,7 +73,7 @@ Nothing else is needed: no install step, no network, no running Host.
    "readState tolerates a corrupted file", "readState tolerates an empty
    file"; `index.test.js`: "the cooldown state is written to the state file",
    "the cooldown survives a restart".
-7. **The plugin degrades to a pass-through and is off by default.**
+7. **The plugin degrades to a pass-through and is on by default** (an empty priority list still passes through).
    `index.test.js`: "a disabled plugin passes the request through untouched",
    "a plugin fault is degraded into a pass-through", "an empty priority list
    passes the request through untouched", "a request without a session id is

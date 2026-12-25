@@ -75,7 +75,8 @@ chain.
   cooldown; a plain network timeout is not treated as a quota problem.
 - Cross-provider fallback drops provider-specific options that the target
   provider does not understand (for example a reasoning-effort setting).
-- The plugin is **off by default**. Turn it on in the settings page after
+- The plugin is **on by default**, but does nothing until you pick models: with
+  an empty priority list every request passes through untouched. Open the
   installing; until then the router does nothing and every request goes to the
   model chosen in the composer.
 

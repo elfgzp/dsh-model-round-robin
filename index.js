@@ -15,8 +15,9 @@
  * External CLI backends (for example `subagent_codex`) run outside this
  * process and cannot be covered; the README says so.
  *
- * The plugin is **off by default** and **never blocks a turn**: every code path
- * that can fail falls back to letting the request through unchanged.
+ * The plugin is **on by default** and **never blocks a turn**: an empty priority
+ * list passes every request through unchanged, and every code path that can
+ * fail falls back to letting the request through unchanged.
  *
  * @module dsh-model-round-robin
  */
@@ -251,8 +252,8 @@ export const inject = ['llm'];
  * fields are read live on every request rather than snapshotted at startup.
  */
 export const Config = s.object({
-  /** Master switch. Off by default: a routing plugin must never surprise a user. */
-  enabled: s.boolean().default(false).description('启用模型循环退避（按优先级跳过冷却中的模型）').volatile(),
+  /** Master switch. On by default; an empty priority list still passes every request through unchanged. */
+  enabled: s.boolean().default(true).description('启用模型循环退避（按优先级跳过冷却中的模型）').volatile(),
   /**
    * The priority list. Physical order is priority: the first entry is tried
    * first, and a model in cooldown is skipped.
@@ -320,7 +321,7 @@ export function apply(ctx, pluginConfig = {}) {
    */
   const live = {
     get enabled() {
-      return plain(pluginConfig?.enabled, false) === true;
+      return plain(pluginConfig?.enabled, true) !== false;
     },
     get routes() {
       return normalizeRoutes(plain(pluginConfig?.routes, []));
