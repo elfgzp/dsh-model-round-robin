@@ -1,6 +1,11 @@
 # Bundle layer for the round-robin model router.
 # One Host row owns the routing and the persisted cooldown state; the browser
 # half (settings page + model selector entry) is declared through `dsh.client`.
+#
+# The row id IS the settings namespace: the settings service derives a
+# namespace from `entry.options.id`, which is the id written here. The browser
+# half reads and writes `dsh-model-round-robin`, so the id must be exactly
+# that — not the package name, and not a shorter alias.
 - insert:
-    - id: model-round-robin
+    - id: dsh-model-round-robin
       name: 'dsh-model-round-robin'
