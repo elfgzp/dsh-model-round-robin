@@ -1,0 +1,6 @@
+# Bundle layer for the round-robin model router.
+# One Host row owns the routing and the persisted cooldown state; the browser
+# half (settings page + model selector entry) is declared through `dsh.client`.
+- insert:
+    - id: model-round-robin
+      name: 'dsh-model-round-robin'

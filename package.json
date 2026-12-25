@@ -1,0 +1,65 @@
+{
+  "name": "dsh-model-round-robin",
+  "version": "0.1.0",
+  "description": "Priority-ordered model fallback for DeepSeek Harness — pick several models, set their priority, and let the router skip whichever ones are cooling down.",
+  "type": "module",
+  "license": "MIT",
+  "keywords": [
+    "deepseek-harness",
+    "dsh",
+    "dsh-plugin",
+    "cordis",
+    "model",
+    "fallback",
+    "round-robin"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/elfgzp/dsh-model-round-robin.git"
+  },
+  "homepage": "https://github.com/elfgzp/dsh-model-round-robin#readme",
+  "bugs": {
+    "url": "https://github.com/elfgzp/dsh-model-round-robin/issues"
+  },
+  "engines": {
+    "dsh": ">=0.3.0-rc.2",
+    "node": ">=20"
+  },
+  "exports": {
+    ".": "./index.js",
+    "./client": "./client.js",
+    "./locale/*.json": "./locale/*.json",
+    "./icon": "./icon.svg"
+  },
+  "files": [
+    "index.js",
+    "client.js",
+    "lib/*.js",
+    "cordis.patch.yml",
+    "locale/*.json",
+    "icon.svg",
+    "docs/*.md",
+    "test/*.js",
+    "README.md",
+    "LICENSE"
+  ],
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    },
+    "client": {
+      "platform": "web",
+      "immediately": true,
+      "inject": [
+        "@deepseek-ai/dsh-client-locale",
+        "@deepseek-ai/dsh-client-ui-settings",
+        "@deepseek-ai/dsh-client-ui-conversation"
+      ]
+    },
+    "manifestVersion": 1
+  },
+  "scripts": {
+    "check": "node --check index.js && node --check client.js",
+    "test": "node --test test/*.test.js"
+  }
+}
