@@ -566,10 +566,21 @@ window.__ModuleLoader__.load({
 .mrr-switch[data-on="true"] .mrr-switchKnob{transform:translateX(14px);}
 .mrr-switch:disabled{cursor:not-allowed;opacity:.45;}
 .mrr-overlay{position:fixed;inset:0;z-index:10000;display:flex;align-items:center;justify-content:center;background:rgba(0,0,0,.35);}
+
 .mrr-dialog{width:460px;max-width:calc(100vw - 32px);max-height:70vh;display:flex;flex-direction:column;border-radius:12px;background:var(--dsw-alias-bg-overlay,var(--dsw-alias-bg-base,#fff));border:0.5px solid var(--dsw-alias-border-l2,rgba(128,128,128,.4));box-shadow:0 8px 32px rgba(0,0,0,.18);color:var(--dsw-alias-label-primary,inherit);}
 .mrr-dialogHead{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:12px 16px;font-weight:600;font-size:13px;border-bottom:0.5px solid var(--dsw-alias-border-l1,rgba(128,128,128,.25));}
 .mrr-dialogBody{overflow-y:auto;overflow-x:hidden;padding:6px 8px;}
 .mrr-dialogFoot{display:flex;align-items:center;gap:8px;padding:10px 14px;border-top:0.5px solid var(--dsw-alias-border-l1,rgba(128,128,128,.25));}
+/* Mobile: the model picker is opened from the composer's model menu, so on
+   touch screens it docks as a bottom sheet with touch-sized controls and
+   safe-area padding rather than a floating centred dialog. */
+@media (max-width: 767px) and (pointer: coarse) {
+  .mrr-overlay{align-items:flex-end;justify-content:stretch;}
+  .mrr-dialog{width:100%;max-width:100%;max-height:calc(var(--dsha-mobile-visible-vh, 100dvh) - 48px);border-radius:16px 16px 0 0;padding-bottom:env(safe-area-inset-bottom,0px);}
+  .mrr-dialogHead{padding:14px 16px;font-size:15px;}
+  .mrr-dialogFoot{padding:10px 16px calc(12px + env(safe-area-inset-bottom,0px));}
+  .mrr-btn{min-height:44px;}
+  .mrr-modelRow,.mrr-groupHead{min-height:44px;}
 .mrr-groupHead{width:100%;text-align:left;padding:8px 10px;box-sizing:border-box;background:transparent;border:none;color:inherit;cursor:pointer;font:inherit;font-size:12px;font-weight:600;display:flex;justify-content:space-between;align-items:center;border-radius:8px;}
 .mrr-groupHead:hover{background:var(--dsw-alias-bg-layer-2,rgba(128,128,128,.1));}
 .mrr-modelRow{display:flex;align-items:center;gap:8px;box-sizing:border-box;width:100%;padding:7px 14px;font-size:13px;border-radius:6px;}
